@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multi Chart Indodax</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: white;
+      text-align: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    canvas {
+      background: #1c1c1c;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Dashboard Multi-Chart Indodax</h2>
+
+<div class="grid">
+  <canvas id="btcChart"></canvas>
+  <canvas id="ethChart"></canvas>
+  <canvas id="solChart"></canvas>
+</div>
+
+<script>
+async function loadChart(pair, canvasId) {
+  const response = await fetch(`https://indodax.com/api/${pair}/trades`);
+  const data = await response.json();
+
+  const prices = data.slice(0, 30).reverse();
+  const labels = prices.map((_, i) => i + 1);
+  const priceData = prices.map(p => parseFloat(p.price));
+
+  new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: pair.toUpperCase(),
+        data: priceData,
+        borderWidth: 2,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: { color: 'white' }
+        }
+      },
+      scales: {
+        x: { ticks: { color: 'white' }},
+        y: { ticks: { color: 'white' }}
+      }
+    }
+  });
+}
+
+loadChart("btc_idr", "btcChart");
+loadChart("eth_idr", "ethChart");
+loadChart("sol_idr", "solChart");
+</script>
+
+</body>
+</html>
+
